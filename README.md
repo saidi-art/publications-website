@@ -34,6 +34,31 @@ production pipeline (Paperclip). After Yacine approves the PDF:
 
 The schema is documented by `data/issues/issue.example.json` (placeholder).
 
+### Staging and go-live flags (issue JSON)
+
+- `"draft": true` builds a staging preview: a "Review draft: not for
+  publication" note on the issue page, `noindex`, and the PDF button labelled
+  "review draft". Home, landings, feeds, sitemap, `llms.txt` and `content.md`
+  already point at the new issue, so the branch shows the go-live state.
+- `"headline_confirmed"`: once `draft` is false, the headline appears in the
+  home/landing "Latest issue" lines, RSS descriptions and meta descriptions only
+  when this is true; otherwise those show the month alone.
+- `"pdf_published"`: false shows the holding line instead of the PDF button.
+- `"pub_date"`: RSS pubDate (09:00 UTC), JSON-LD `datePublished` and sitemap
+  `lastmod` for the issue.
+
+Real (non-placeholder) issue pages also carry the signed-off AI disclosure
+line, the `kubeAI (Publisher: Yacine Zairi)` credit, `corrections@kubeai.info`
+and `PublicationIssue` JSON-LD. `llms.txt` and `content.md` are edited by hand.
+
+#### November 2026 (staged, not live)
+
+`data/issues/*-2026-11.json` were extracted from the two compiled draft PDFs
+(29 Nov 2026), with the internal Editor's notes left out. Both PDFs sit next to
+their pages. Go-live, on the publisher's yes only: set `draft` to false, set
+`headline_confirmed` and `pdf_published` as approved (or replace the JSON and
+PDF with the approved versions), run the build, merge to `main`.
+
 ## Calls to action
 
 Every outbound link carries

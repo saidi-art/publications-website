@@ -15,6 +15,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://publications.kubeai.info"   # proposed address; Yacine confirms the final one
 BRAND = "kubeAI Publications"
 CONTACT_EMAIL = "corrections@kubeai.info"
+PRIVACY_EMAIL = "privacy@kubeai.info"
+# Signed-off AI disclosure line: exact wording, including the capital K in "KubeAI's".
+DISCLOSURE = "Every issue is produced by KubeAI's AI editorial agents, which run on xAI's Grok, and reviewed by a human publisher before it ships."
+CREDIT = "kubeAI (Publisher: Yacine Zairi)"
 SERVICES_URL = "https://kubeai.info"
 PLAY_URL = "https://play.kubeai.info/"
 SCROLLRSI_URL = "https://scrollrsi.kubeai.info"
@@ -102,14 +106,20 @@ def campaign_for(slug_or_none):
 # Keeps the MailerLite success message clear of the sticky header when the browser scrolls to it.
 ML_SCROLL_FIX = "<style>.ml-embedded,.subscribe-slot,#subscribe{scroll-margin-top:88px}</style>"
 
+# Issue pages print source URLs in full; let them wrap on phones instead of widening the page.
+ISSUE_STYLE = "<style>.article a{overflow-wrap:anywhere}.issue-credits{margin-top:24px}</style>"
+
 ML_HEAD = """<script>
 (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');ml('account','2732749');
 </script>
 """
 
-def head(title, desc, canonical, og_image=None, og_type="website"):
+def head(title, desc, canonical, og_image=None, og_type="website", noindex=False, alternate_md=False, jsonld=None, extra_style=""):
     ogi = og_image or "/assets/img/og-publications.jpg"
     ogu = SITE + ogi
+    alt_md = '<link rel="alternate" type="text/markdown" href="/content.md">\n' if alternate_md else ""
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    ld = f'<script type="application/ld+json">\n{jsonld}\n</script>\n' if jsonld else ""
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -118,7 +128,7 @@ def head(title, desc, canonical, og_image=None, og_type="website"):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{canonical}">
-<meta property="og:site_name" content="{esc(BRAND)}">
+{alt_md}{robots}<meta property="og:site_name" content="{esc(BRAND)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -137,12 +147,12 @@ def head(title, desc, canonical, og_image=None, og_type="website"):
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/logos/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/logos/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/web.css">
-{ML_SCROLL_FIX}
+{ML_SCROLL_FIX}{extra_style}
 {ML_HEAD}
-</head>"""
+{ld}</head>"""
 
-def chrome(body_html, body_class="t-aba", title="", desc="", canonical="", og_image=None, og_type="website", campaign="publications-home", logo="/assets/logos/kubeai-logo-reverse.svg", logo_alt="kubeAI Publications", wrap="prose"):
-    h = head(title, desc, canonical, og_image=og_image, og_type=og_type)
+def chrome(body_html, body_class="t-aba", title="", desc="", canonical="", og_image=None, og_type="website", campaign="publications-home", logo="/assets/logos/kubeai-logo-reverse.svg", logo_alt="kubeAI Publications", wrap="prose", noindex=False, alternate_md=False, jsonld=None, extra_style=""):
+    h = head(title, desc, canonical, og_image=og_image, og_type=og_type, noindex=noindex, alternate_md=alternate_md, jsonld=jsonld, extra_style=extra_style)
     nav = f"""
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
@@ -189,6 +199,14 @@ def issues_for(slug):
 
 def issue_url(iss): return f"/{iss['title']}/{iss['volume']}/"
 def issue_pdf(iss): return f"/{iss['title']}/{iss['volume']}/{iss['title']}-{iss['volume']}.pdf"
+def headline(iss): return f"{iss['headline_main']} {iss['headline_italic']}"
+def show_headline(iss):
+    """Headlines appear in pointers (home, landing, feeds, meta) only on the staging draft
+    or once the publisher has confirmed them. Placeholder issues keep their October behaviour."""
+    return iss.get("placeholder") or iss.get("draft") or iss.get("headline_confirmed")
+def latest_line(iss):
+    return f"{period_name(iss)} · {headline(iss)}" if show_headline(iss) else period_name(iss)
+def pub_date(iss): return iss.get("pub_date") or iss["report_date"]
 def period_name(iss): return datetime.strptime(iss["volume"], "%Y-%m").strftime("%B %Y")
 def next_period(iss):
     y, m = map(int, iss["volume"].split("-"))
@@ -243,7 +261,7 @@ SUBSCRIBE_SLOT = """
 PRIVACY_LINE = ('<p class="privacy-line">When you subscribe, we store your email address and the '
  "time you joined, nothing else. We use it only to send you the magazines you asked for. Each "
  f"subscription is confirmed with a double opt-in email, and you can unsubscribe from any issue. "
- f"Removing your address: write to {CONTACT_EMAIL} and we will delete it.</p>")
+ f"Removing your address: write to {PRIVACY_EMAIL} and we will delete it.</p>")
 
 PRODUCTS = [
     ("ScrollRSI", SCROLLRSI_URL, "Turn any scrolling screen into a clean text file, right on your phone."),
@@ -257,13 +275,53 @@ def product_links(campaign):
         for name, url, line in PRODUCTS)
     return f'<ul class="product-links">\n{items}\n</ul>'
 
+def org_jsonld():
+    """Home-page graph: Organization, WebSite and one Periodical per title (kept as on the live site)."""
+    org = '{"@id": "https://kubeai.info/#organization"}'
+    periodicals = ",\n".join(f"""    {{
+      "@type": "Periodical",
+      "name": "{t['name']}",
+      "description": "{t['strapline']}",
+      "url": "{SITE}/{slug}/",
+      "publisher": {org}
+    }}""" for slug, t in TITLES.items())
+    return f"""{{
+  "@context": "https://schema.org",
+  "@graph": [
+    {{
+      "@type": "Organization",
+      "@id": "https://kubeai.info/#organization",
+      "name": "kubeAI",
+      "url": "https://kubeai.info/",
+      "email": "{CONTACT_EMAIL}",
+      "sameAs": ["https://www.youtube.com/@KubeAI"]
+    }},
+    {{
+      "@type": "WebSite",
+      "url": "{SITE}/",
+      "name": "{BRAND}",
+      "publisher": {org}
+    }},
+{periodicals}
+  ]
+}}"""
+
+def issue_jsonld(iss, desc):
+    t = TITLES[iss["title"]]
+    return json.dumps({"@context": "https://schema.org", "@type": "PublicationIssue",
+        "name": f"{t['name']} · {period_name(iss)}", "datePublished": pub_date(iss),
+        "url": SITE + issue_url(iss), "description": desc,
+        "isPartOf": {"@type": "Periodical", "name": t["name"], "url": f"{SITE}/{iss['title']}/"},
+        "publisher": {"@type": "Organization", "@id": "https://kubeai.info/#organization", "name": "kubeAI", "url": "https://kubeai.info/"}},
+        indent=2, ensure_ascii=False)
+
 # --- page bodies ------------------------------------------------------------
 def home():
     cards = "\n".join(f"""
   <section class="title-card" aria-labelledby="h-{slug}">
     <h2 id="h-{slug}"><a href="/{slug}/">{esc(t['name'])}</a></h2>
     <p>{esc(t['strapline'])}</p>
-    <p class="latest">Latest issue: <a href="{issue_url(latest_issue(slug))}">{esc(period_name(latest_issue(slug)))}</a></p>
+    <p class="latest">Latest issue: <a href="{issue_url(latest_issue(slug))}">{esc(home_latest(latest_issue(slug)))}</a></p>
   </section>""" for slug, t in TITLES.items())
     body = f"""
 <h1>Two monthly magazines, a kubeAI publication</h1>
@@ -276,18 +334,21 @@ consultants. Both arrive monthly, free, and every figure is sourced.</p>
   <h2 id="h-products">From kubeAI</h2>
   {product_links('publications-home')}
 </section>"""
-    return chrome(body, title=f"{BRAND}: two monthly magazines", desc="kubeAI publishes two free monthly AI magazines: SMB AI Accelerator for small firms, AI Business Advantage for consultants. Subscribe free.", canonical=SITE + "/")
+    return chrome(body, title=f"{BRAND}: two monthly magazines", desc="kubeAI publishes two free monthly AI magazines: SMB AI Accelerator for small firms, AI Business Advantage for consultants. Subscribe free.", canonical=SITE + "/", alternate_md=True, jsonld=org_jsonld())
+
+def home_latest(iss):
+    return period_name(iss) if iss.get("placeholder") else latest_line(iss)
 
 def landing(slug):
     t = TITLES[slug]; iss = latest_issue(slug)
     camp = campaign_for(slug)
     mag = "smb" if slug == "smb-ai-accelerator" else "aba"
-    pdf_btn = (f'<p><a class="cta" href="{issue_pdf(iss)}">Download the PDF edition</a></p>'
+    pdf_btn = (f'<p><a class="cta" href="{issue_pdf(iss)}">{pdf_label(iss)}</a></p>'
                if iss.get("pdf_published") else
-               '<p class="pending">The PDF edition arrives once the October issue is approved.</p>')
+               f'<p class="pending">The PDF edition arrives once the {datetime.strptime(iss["volume"], "%Y-%m").strftime("%B")} issue is approved.</p>')
     archive = "\n".join(
         f'<li><a href="{issue_url(i)}">{esc(period_name(i))}</a>'
-        + (f' · <a href="{issue_pdf(i)}">PDF</a>' if i.get("pdf_published") else "") + "</li>"
+        + (f' · <a href="{issue_pdf(i)}">PDF{" (review draft)" if i.get("draft") else ""}</a>' if i.get("pdf_published") else "") + "</li>"
         for i in reversed(issues_for(slug)))
     body = f"""
 <h1>{esc(t['name'])}</h1>
@@ -295,7 +356,7 @@ def landing(slug):
 <p><a class="cta" href="{SITE}/subscribe/?mag={mag}">Subscribe free</a></p>
 <section aria-labelledby="h-latest">
   <h2 id="h-latest">Latest issue</h2>
-  <p><a href="{issue_url(iss)}">{esc(period_name(iss))} · {esc(iss['headline_main'] + ' ' + iss['headline_italic'])}</a></p>
+  <p><a href="{issue_url(iss)}">{esc(latest_line(iss))}</a></p>
   {pdf_btn}
 </section>
 <section aria-labelledby="h-archive">
@@ -310,12 +371,15 @@ def landing(slug):
 </section>"""
     return chrome(body, body_class=t["theme"], title=f"{t['name']} · {BRAND}", desc=t["meta_desc"], canonical=f"{SITE}/{slug}/", campaign=camp)
 
+def pdf_label(iss):
+    return "Download the PDF edition (review draft)" if iss.get("draft") else "Download the PDF edition"
+
 def issue_page(iss):
     slug = iss["title"]; t = TITLES[slug]
-    camp = campaign_for(slug)
+    camp = f"{slug}-{iss['volume']}"   # each issue page keeps its own UTM campaign
     url = SITE + issue_url(iss)
     img = iss.get("og_image") or None
-    pdf = (f'<p><a class="cta" href="{issue_pdf(iss)}">Download the PDF edition</a></p>'
+    pdf = (f'<p><a class="cta" href="{issue_pdf(iss)}">{pdf_label(iss)}</a></p>'
            if iss.get("pdf_published") else
            '<p class="pending">The PDF edition lands here once the issue is approved.</p>')
     sections = "\n".join(render_section(s, iss) for s in iss.get("sections", []))
@@ -336,6 +400,18 @@ def issue_page(iss):
     placeholder = ('\n    <p class="sample-note">Design sample &middot; placeholder copy. The October issue copy is '
         'compiled 25 to 28 October and will replace this page from the production pipeline. Issue text is '
         'never edited on the site.</p>') if iss.get("placeholder") else ""
+    if iss.get("draft"):
+        placeholder = ('\n    <p class="sample-note"><strong>Review draft: not for publication.</strong> This staging page '
+            'carries the compiled draft for the publisher\'s review. It goes public only on the publisher\'s yes.</p>')
+    real = not iss.get("placeholder")
+    desc = (iss.get("meta_desc") if real and iss.get("meta_desc") and show_headline(iss) else t["meta_desc"])
+    credits = (f"""
+<div class="container issue-credits">
+  <div class="prose">
+    <p>{esc(DISCLOSURE)}</p>
+    <p>Credit: {esc(CREDIT)}. Corrections: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+  </div>
+</div>""" if real else "")
     body = f"""
 <div class="hero">
   <div class="container">
@@ -372,7 +448,7 @@ def issue_page(iss):
 </div>
 <div class="container">
   {pdf}
-</div>
+</div>{credits}
 <section class="cta-band" id="subscribe" aria-labelledby="cta-h">
   <div class="container">
     <h2 id="cta-h">Put this issue to work <em>this week.</em></h2>
@@ -381,7 +457,9 @@ def issue_page(iss):
     </div>
   </div>
 </section>"""
-    return chrome(body, body_class=t["theme"], title=f"{t['name']} · {period_name(iss)}", desc=t["meta_desc"], canonical=url, og_image=img, og_type="article", campaign=camp, wrap=None)
+    return chrome(body, body_class=t["theme"], title=f"{t['name']} · {period_name(iss)}", desc=desc, canonical=url, og_image=img, og_type="article", campaign=camp, wrap=None,
+                  noindex=bool(iss.get("draft")), jsonld=issue_jsonld(iss, desc) if real else None,
+                  extra_style=ISSUE_STYLE if real else "")
 
 def render_section(s, iss):
     c = s.get("component"); sid = s["id"]
@@ -445,7 +523,7 @@ privacy-friendly analytics, which works without cookies, this page will say so b
 only to send you the magazines you asked for. Every subscription is confirmed with a double opt-in
 email, and every issue carries an unsubscribe link.</p>
 <h2>Removing your address</h2>
-<p>Write to {CONTACT_EMAIL} and we will delete it.</p>
+<p>Write to {PRIVACY_EMAIL} and we will delete it.</p>
 <p><a href="/">Back to {esc(BRAND)}</a></p>"""
     return chrome(body, title=f"Privacy · {BRAND}", desc="Privacy policy for publications.kubeai.info: no cookies, no trackers, email used only to send the magazines you asked for.", canonical=SITE + "/privacy/", og_image="/assets/img/aba-hero.jpg")
 
@@ -455,6 +533,7 @@ def contact():
 <p>Questions about the magazines, corrections or story ideas: write to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
 <p>Corrections to a published issue go back through the production pipeline; we never edit issue
 text on the site.</p>
+<p>Other public addresses, all at kubeai.info: support@, quotes@, privacy@ and hello@.</p>
 <p>For everything else kubeAI does, see <a href="{utm(SERVICES_URL, 'publications-home')}">kubeai.info</a>.</p>"""
     return chrome(body, title=f"Contact · {BRAND}", desc="Contact kubeAI Publications: questions, corrections and story ideas.", canonical=SITE + "/contact/", og_image="/assets/img/aba-hero.jpg")
 
@@ -466,12 +545,13 @@ def feeds():
     for slug, t in TITLES.items():
         items = ""
         for iss in reversed(issues_for(slug)):
-            d = datetime.strptime(iss["report_date"], "%Y-%m-%d").replace(hour=9, tzinfo=timezone.utc)
+            d = datetime.strptime(pub_date(iss), "%Y-%m-%d").replace(hour=9, tzinfo=timezone.utc)
+            fdesc = (headline(iss) + ("" if iss.get("placeholder") else ".")) if show_headline(iss) else f"The {period_name(iss)} issue of {t['name']}."
             items += (f"<item><title>{esc(t['name'] + ' · ' + period_name(iss))}</title>"
                       f"<link>{SITE}{issue_url(iss)}</link>"
                       f'<guid isPermaLink="true">{SITE}{issue_url(iss)}</guid>'
                       f"<pubDate>{d.strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>"
-                      f"<description>{esc(iss['headline_main'] + ' ' + iss['headline_italic'])}</description></item>")
+                      f"<description>{esc(fdesc)}</description></item>")
         w(f"feeds/{slug}.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet href="/feeds/feed.xsl" type="text/xsl"?>
 <rss version="2.0"><channel>
@@ -485,11 +565,20 @@ def feeds():
 
 def sitemap():
     urls = ["/", "/subscribe/", "/privacy/", "/contact/"] + [f"/{slug}/" for slug in TITLES]
-    for iss in ISSUES.values():
+    for iss in sorted(ISSUES.values(), key=lambda i: (i["volume"], list(TITLES).index(i["title"]))):
         urls.append(issue_url(iss))
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    newest = max(pub_date(i) for i in ISSUES.values() if not i.get("placeholder")) if any(not i.get("placeholder") for i in ISSUES.values()) else "2026-10-31"
+    lastmod = {u: LASTMOD.get(u, "2026-10-22") for u in urls}
+    for u in ["/"] + [f"/{slug}/" for slug in TITLES]:
+        lastmod[u] = max(LASTMOD.get(u, "2026-10-22"), newest)
+    for iss in ISSUES.values():
+        if not iss.get("placeholder"):
+            lastmod[issue_url(iss)] = pub_date(iss)
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+      + "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{lastmod[u]}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+
+# Last-modified dates of pages that did not change with an issue (kept stable across rebuilds).
+LASTMOD = {"/": "2026-10-31"}
 
 def main():
     w("index.html", home())

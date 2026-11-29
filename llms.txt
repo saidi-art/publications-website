@@ -10,8 +10,8 @@ Machine-readable copy of this home page: https://publications.kubeai.info/conten
 
 ## Magazines
 
-- SMB AI Accelerator: the plain, practical monthly read for owners of small firms and their advisors. Overview: https://publications.kubeai.info/smb-ai-accelerator/ Latest issue: https://publications.kubeai.info/smb-ai-accelerator/2026-10/ (October 2026)
-- AI Business Advantage: the strategic monthly read for AI consultants and strategic advisors. Overview: https://publications.kubeai.info/ai-business-advantage/ Latest issue: https://publications.kubeai.info/ai-business-advantage/2026-10/ (October 2026)
+- SMB AI Accelerator: the plain, practical monthly read for owners of small firms and their advisors. Overview: https://publications.kubeai.info/smb-ai-accelerator/ Latest issue: https://publications.kubeai.info/smb-ai-accelerator/2026-11/ (November 2026)
+- AI Business Advantage: the strategic monthly read for AI consultants and strategic advisors. Overview: https://publications.kubeai.info/ai-business-advantage/ Latest issue: https://publications.kubeai.info/ai-business-advantage/2026-11/ (November 2026)
 
 ## Feeds (RSS)
 
