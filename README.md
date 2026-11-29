@@ -54,8 +54,11 @@ and `PublicationIssue` JSON-LD. `llms.txt` and `content.md` are edited by hand.
 #### November 2026 (staged, not live)
 
 `data/issues/*-2026-11.json` were extracted from the two compiled draft PDFs
-(29 Nov 2026), with the internal Editor's notes left out. Both PDFs sit next to
-their pages. Go-live, on the publisher's yes only: set `draft` to false, set
+(29 Nov 2026), with the internal Editor's notes left out. Per the publisher's
+staging instructions (29 Nov), the reserve-list appendix, the draft-status
+sentence in the Editorial note and the excluded-figures mentions are also off
+the web pages (see `staging_edits` in each file). The review-draft PDFs next to
+the pages are unchanged. Go-live, on the publisher's yes only: set `draft` to false, set
 `headline_confirmed` and `pdf_published` as approved (or replace the JSON and
 PDF with the approved versions), run the build, merge to `main`.
 
