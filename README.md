@@ -51,17 +51,13 @@ Real (non-placeholder) issue pages also carry the signed-off AI disclosure
 line, the `kubeAI (Publisher: Yacine Zairi)` credit, `corrections@kubeai.info`
 and `PublicationIssue` JSON-LD. `llms.txt` and `content.md` are edited by hand.
 
-#### November 2026 (staged, not live)
+#### November 2026 (live)
 
-`data/issues/*-2026-11.json` were extracted from the two compiled draft PDFs
-(29 Nov 2026), with the internal Editor's notes left out. Per the publisher's
-staging instructions (29 Nov), the reserve-list appendix, the draft-status
-sentence in the Editorial note and the excluded-figures mentions are also off
-the web pages (see `staging_edits` in each file). The review-draft PDFs are not in the
-repository; the pages show the holding line until the publisher's clean PDFs
-arrive (then add them next to the pages and set `pdf_published`). Go-live, on the publisher's yes only: set `draft` to false, set
-`headline_confirmed` and `pdf_published` as approved (or replace the JSON and
-PDF with the approved versions), run the build, merge to `main`.
+Approved by the publisher on 29 Nov 2026 and published from
+`data/issues/*-2026-11.json`, whose text matches the clean final PDFs. The PDF
+buttons show the holding line until the clean PDFs are added next to the pages
+(then set `pdf_published` to true and rebuild). RSS, sitemap and JSON-LD carry
+the 1 December 2026 send date.
 
 ## Calls to action
 
