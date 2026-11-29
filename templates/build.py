@@ -57,6 +57,7 @@ ISSUES = {
         "og_image": None, "pdf_published": False,
         "sections": [],   # empty until the October issue.json lands
         "placeholder": True,
+        "unlisted": True,   # kept online, but out of archive, feeds and sitemap until the real October text lands
     },
     "ai-business-advantage-2026-10": {
         "title": "ai-business-advantage", "volume": "2026-10",
@@ -70,6 +71,7 @@ ISSUES = {
         "og_image": "/assets/img/aba-hero.jpg", "pdf_published": False,
         "sections": [],
         "placeholder": True,
+        "unlisted": True,   # kept online, but out of archive, feeds and sitemap until the real October text lands
     },
 }
 # Real issue data overrides the built-in placeholders when present (production path).
@@ -193,11 +195,11 @@ def chrome(body_html, body_class="t-aba", title="", desc="", canonical="", og_im
 </html>"""
 
 def latest_issue(slug):
-    ks = [k for k, v in sorted(ISSUES.items()) if v["title"] == slug]
+    ks = [k for k, v in sorted(ISSUES.items()) if v["title"] == slug and not v.get("unlisted")]
     return ISSUES[ks[-1]]
 
 def issues_for(slug):
-    return [ISSUES[k] for k in sorted(ISSUES) if ISSUES[k]["title"] == slug]
+    return [ISSUES[k] for k in sorted(ISSUES) if ISSUES[k]["title"] == slug and not ISSUES[k].get("unlisted")]
 
 def issue_url(iss): return f"/{iss['title']}/{iss['volume']}/"
 def issue_pdf(iss): return f"/{iss['title']}/{iss['volume']}/{iss['title']}-{iss['volume']}.pdf"
@@ -569,7 +571,7 @@ def feeds():
 
 def sitemap():
     urls = ["/", "/subscribe/", "/privacy/", "/contact/"] + [f"/{slug}/" for slug in TITLES]
-    for iss in sorted(ISSUES.values(), key=lambda i: (i["volume"], list(TITLES).index(i["title"]))):
+    for iss in sorted((i for i in ISSUES.values() if not i.get("unlisted")), key=lambda i: (i["volume"], list(TITLES).index(i["title"]))):
         urls.append(issue_url(iss))
     newest = max(pub_date(i) for i in ISSUES.values() if not i.get("placeholder")) if any(not i.get("placeholder") for i in ISSUES.values()) else "2026-10-31"
     lastmod = {u: LASTMOD.get(u, "2026-10-22") for u in urls}

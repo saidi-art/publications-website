@@ -90,3 +90,10 @@ or Cloudflare Web Analytics) once chosen.
 
 What arrived in the handoff: the kit README, the ABA email edition, the ABA
 hero JPG, the reverse logo/endorsement PNGs, and both 7-page sample PDFs.
+
+#### October 2026 (unlisted)
+
+The October pages are still the round-1 design sample. By the publisher's
+decision (29 Nov 2026) they stay online at their URLs but are left out of the
+archives, RSS feeds, sitemap and `content.md` (`"unlisted": True` in
+`templates/build.py`). Remove that flag when the real October issue data lands.
