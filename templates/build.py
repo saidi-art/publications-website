@@ -463,7 +463,7 @@ def issue_page(iss):
   </div>
 </section>"""
     return chrome(body, body_class=t["theme"], title=f"{t['name']} · {period_name(iss)}", desc=desc, canonical=url, og_image=img, og_type="article", campaign=camp, wrap=None,
-                  noindex=bool(iss.get("draft")), jsonld=issue_jsonld(iss, desc) if real else None,
+                  noindex=bool(iss.get("draft") or iss.get("unlisted")), jsonld=issue_jsonld(iss, desc) if real else None,
                   extra_style=ISSUE_STYLE if real else "", og_image_alt=iss.get("og_image_alt"))
 
 def render_section(s, iss):

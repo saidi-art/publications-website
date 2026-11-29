@@ -95,5 +95,6 @@ hero JPG, the reverse logo/endorsement PNGs, and both 7-page sample PDFs.
 
 The October pages are still the round-1 design sample. By the publisher's
 decision (29 Nov 2026) they stay online at their URLs but are left out of the
-archives, RSS feeds, sitemap and `content.md` (`"unlisted": True` in
-`templates/build.py`). Remove that flag when the real October issue data lands.
+archives, RSS feeds, sitemap and `content.md`, and carry `noindex`
+(`"unlisted": True` in `templates/build.py`). Remove that flag when the real
+October issue data lands: that lists them again and lifts the noindex.
