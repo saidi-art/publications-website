@@ -1,12 +1,17 @@
 /* kubeAI Publications · web edition template · static CSS, no build step
    Themed by tokens.css: put class="t-smb" or class="t-aba" on <body>.
-   Breakpoints: 360 (minimum), 720 (tablet), 1080 (desktop: sticky contents rail). */
+   Breakpoints: 360 (minimum), 720 (tablet), 960 (desktop, incl. phone "desktop site" at 980px: sticky contents rail). */
 @import url('../fonts/fonts.css');
 @import url('../tokens/tokens.css');
 
 *,*::before,*::after{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; scroll-padding-top:88px; }
+@media (max-width:719px){ html{ scroll-padding-top:184px; } } /* phone header wraps to ~163px */
 body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:1.125rem; line-height:1.65; font-optical-sizing:auto; }
+/* Footer sits at the bottom on short pages (tall viewports, phone desktop mode): no blank band under it. */
+body{ min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
+body > *{ flex-shrink:0; }
+.site-foot{ margin-top:auto; }
 img,svg{ max-width:100%; height:auto; display:block; }
 a{ color:var(--accent-text); text-underline-offset:.18em; text-decoration-thickness:.08em; }
 a:hover{ text-decoration-thickness:.14em; }
@@ -49,9 +54,9 @@ p{ margin:0; }
 .hero .standfirst{ font-size:clamp(1.125rem, 2.2vw, 1.375rem); line-height:1.5; max-width:46ch; color:var(--hero-sub, #D9E1EA); }
 .hero figure{ margin:0; }
 .hero figure img{ width:100%; }
-@media (min-width:1080px){ .hero .container{ grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:end; column-gap:48px; padding-top:56px; }
+@media (min-width:960px){ .hero .container{ grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:end; column-gap:48px; padding-top:56px; }
   .hero .copy{ padding-bottom:56px; display:grid; gap:20px; } }
-@media (max-width:1079px){ .hero .copy{ display:grid; gap:16px; } }
+@media (max-width:959px){ .hero .copy{ display:grid; gap:16px; } }
 
 /* report header strip */
 .report-meta{ border-bottom:1px solid var(--rule); background:var(--paper-2); }
@@ -62,14 +67,14 @@ p{ margin:0; }
 
 /* ---------- article layout ---------- */
 .layout{ display:grid; grid-template-columns:minmax(0,1fr); gap:40px; padding-block:48px 72px; }
-@media (min-width:1080px){ .layout{ grid-template-columns:220px minmax(0,1fr); gap:64px; } }
+@media (min-width:960px){ .layout{ grid-template-columns:220px minmax(0,1fr); gap:64px; } }
 .toc{ font-size:.9375rem; }
 .toc h2{ font-family:var(--label-font); font-size:.75rem; letter-spacing:var(--label-tracking); text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
 .toc ol{ list-style:none; margin:0; padding:0; display:grid; gap:2px; counter-reset:t; }
 .toc a{ display:block; text-decoration:none; color:var(--ink); padding:6px 10px; border-left:2px solid var(--rule); line-height:1.35; }
 .toc a:hover{ border-left-color:var(--accent); }
-@media (min-width:1080px){ .toc{ position:sticky; top:96px; align-self:start; } }
-@media (max-width:1079px){ .toc{ border:1px solid var(--rule); border-radius:var(--radius); padding:16px; }
+@media (min-width:960px){ .toc{ position:sticky; top:96px; align-self:start; } }
+@media (max-width:959px){ .toc{ border:1px solid var(--rule); border-radius:var(--radius); padding:16px; }
   .toc ol{ grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); } }
 
 .article{ display:grid; grid-template-columns:minmax(0,1fr); gap:48px; min-width:0; }

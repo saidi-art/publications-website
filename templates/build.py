@@ -386,7 +386,10 @@ def issue_page(iss):
     pdf = (f'<p><a class="cta" href="{issue_pdf(iss)}">{pdf_label(iss)}</a></p>'
            if iss.get("pdf_published") else
            '<p class="pending">The PDF edition lands here once the issue is approved.</p>')
-    sections = "\n".join(render_section(s, iss) for s in iss.get("sections", []))
+    # Numbered anchors (#s1, #s2, ...) in page order, beside the slug ids, for the email's contents links.
+    sections = "\n".join(
+        (f'<span id="s{n}" class="num-anchor"></span>\n' if not iss.get("placeholder") else "") + render_section(s, iss)
+        for n, s in enumerate(iss.get("sections", []), 1))
     endorse = "endorsement-reverse.svg" if slug == "smb-ai-accelerator" else "endorsement-aba.svg"
     if iss.get("hero", {}).get("src"):
         hi = iss["hero"]
