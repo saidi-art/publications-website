@@ -108,3 +108,11 @@ October issue data lands: that lists them again and lifts the noindex.
 - Issue pages carry numbered anchors `#s1`, `#s2`, ... in section order, beside
   the slug ids (`#s-lead-argument`), for the email's contents links. Numbering
   follows the issue data, so a re-render that adds or removes a section shifts it.
+
+#### Video edition (22 Dec 2026)
+
+An issue's JSON may carry `"video": {id, title, poster, playlist, playlist_title}`.
+The issue page then shows a "Watch the video edition" block above the first
+section, outside the numbered `#s` anchors. It is click-to-play: the page loads
+only the local poster (`assets/img/video/`), and YouTube's privacy-enhanced
+player (youtube-nocookie.com) loads when the reader presses play.

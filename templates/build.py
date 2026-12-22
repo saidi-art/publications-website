@@ -109,7 +109,24 @@ def campaign_for(slug_or_none):
 ML_SCROLL_FIX = "<style>.ml-embedded,.subscribe-slot,#subscribe{scroll-margin-top:88px}</style>"
 
 # Issue pages print source URLs in full; let them wrap on phones instead of widening the page.
-ISSUE_STYLE = "<style>.article a{overflow-wrap:anywhere}.issue-credits{margin-top:24px}.hero figure{position:relative}.hero .ai-label{position:absolute;right:12px;top:12px;margin:0;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-size:.8125rem;line-height:1.3}</style>"
+ISSUE_STYLE = "<style>.article a{overflow-wrap:anywhere}.issue-credits{margin-top:24px}.hero figure{position:relative}.hero .ai-label{position:absolute;right:12px;top:12px;margin:0;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-size:.8125rem;line-height:1.3}.video-edition{margin:0 0 40px}.video-edition h2{margin:0 0 12px}.video-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden}.video-frame button,.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:none;cursor:pointer}.video-frame button img{width:100%;height:100%;object-fit:cover;display:block}.video-frame .play{position:absolute;left:50%;top:50%;width:76px;height:54px;transform:translate(-50%,-50%);border-radius:14px;background:rgba(11,31,58,.88);box-shadow:0 0 0 2px #fff;display:grid;place-items:center}.video-frame .play svg{width:26px;height:26px;margin-left:4px;fill:#fff}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.06)}.video-note{font-size:.875rem;color:var(--muted);margin:10px 0 0}</style>"
+
+# Click-to-play YouTube block: nothing loads from YouTube until the reader presses play,
+# so the "no third-party trackers" privacy line holds on page load. Privacy-enhanced domain.
+VIDEO_SCRIPT = """<script>
+document.querySelectorAll(".video-frame button[data-yt]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.yt + "?autoplay=1&rel=0";
+    f.title = b.dataset.title;
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+  });
+});
+</script>"""
+
 
 ML_HEAD = """<script>
 (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');ml('account','2732749');
@@ -412,6 +429,21 @@ def issue_page(iss):
         placeholder = ('\n    <p class="sample-note"><strong>Review draft: not for publication.</strong> This staging page '
             'carries the compiled draft for the publisher\'s review. It goes public only on the publisher\'s yes.</p>')
     real = not iss.get("placeholder")
+    v = iss.get("video")
+    video_block = ""
+    if v:
+        yt = f"https://www.youtube.com/watch?v={v['id']}"
+        video_block = f"""
+<section class="video-edition" aria-labelledby="video-h">
+  <h2 id="video-h">Watch the video edition</h2>
+  <div class="video-frame">
+    <button type="button" data-yt="{esc(v['id'])}" data-title="{esc(v['title'])}" aria-label="Play video: {esc(v['title'])}">
+      <img src="{v['poster']}" alt="" width="1280" height="720" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
+    </button>
+    <noscript><a href="{yt}">Watch on YouTube</a></noscript>
+  </div>
+  <p class="video-note">{esc(v['title'])}. Playing loads the video from YouTube. <a href="{yt}">Watch on YouTube</a>{' &middot; <a href="' + v['playlist'] + '">' + esc(v.get('playlist_title', 'Playlist')) + '</a>' if v.get('playlist') else ''}</p>
+</section>"""
     desc = (iss.get("meta_desc") if real and iss.get("meta_desc") and show_headline(iss) else t["meta_desc"])
     credits = (f"""
 <div class="container issue-credits">
@@ -449,7 +481,7 @@ def issue_page(iss):
     </ol>
   </nav>
   <main id="main">
-    <article class="article">{placeholder}
+    <article class="article">{placeholder}{video_block}
 {sections}
     </article>
   </main>
@@ -464,7 +496,7 @@ def issue_page(iss):
       {cta_cards}
     </div>
   </div>
-</section>"""
+</section>""" + (VIDEO_SCRIPT if v else "")
     return chrome(body, body_class=t["theme"], title=f"{t['name']} · {period_name(iss)}", desc=desc, canonical=url, og_image=img, og_type="article", campaign=camp, wrap=None,
                   noindex=bool(iss.get("draft") or iss.get("unlisted")), jsonld=issue_jsonld(iss, desc) if real else None,
                   extra_style=ISSUE_STYLE if real else "", og_image_alt=iss.get("og_image_alt"))
