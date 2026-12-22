@@ -114,6 +114,16 @@
   </nav>
   <main id="main">
     <article class="article">
+<section class="video-edition" aria-labelledby="video-h">
+  <h2 id="video-h">Watch the video edition</h2>
+  <div class="video-frame">
+    <button type="button" data-yt="KLdcP22XSDQ" data-title="kubeAI AI Business Advantage (Nov 2026): Read the Filing, Not the Headline" aria-label="Play video: kubeAI AI Business Advantage (Nov 2026): Read the Filing, Not the Headline">
+      <img src="/assets/img/video/ai-business-advantage-2026-11.jpg" alt="" width="1280" height="720" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
+    </button>
+    <noscript><a href="https://www.youtube.com/watch?v=KLdcP22XSDQ">Watch on YouTube</a></noscript>
+  </div>
+  <p class="video-note">kubeAI AI Business Advantage (Nov 2026): Read the Filing, Not the Headline. Playing loads the video from YouTube. <a href="https://www.youtube.com/watch?v=KLdcP22XSDQ">Watch on YouTube</a> &middot; <a href="https://www.youtube.com/playlist?list=PLbZOGIpByxYw">kubeAI Monthly AI Briefings</a></p>
+</section>
 <span id="s1" class="num-anchor"></span>
 <section aria-labelledby="s-executive-summary">
 <div class="section-head"><h2 id="s-executive-summary">Executive Summary</h2></div>
@@ -350,7 +360,19 @@ Confidence: Confirmed (8-K and Nvidia release).</p>
       <a href="https://kubeai.info?utm_source=kubeai-publications&utm_medium=web&utm_campaign=ai-business-advantage-2026-11"><b>Work with kubeAI</b><span>Advisory support for governance and data readiness.</span><i>Learn more &rarr;</i></a>
     </div>
   </div>
-</section>
+</section><script>
+document.querySelectorAll(".video-frame button[data-yt]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.yt + "?autoplay=1&rel=0";
+    f.title = b.dataset.title;
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+  });
+});
+</script>
 
 <footer class="site-foot">
   <div class="container">
