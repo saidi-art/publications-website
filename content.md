@@ -9,14 +9,16 @@ Subscribe free: https://publications.kubeai.info/subscribe/
 Practical AI for owners of small firms and their advisors.
 
 - Overview: https://publications.kubeai.info/smb-ai-accelerator/
-- Latest issue (November 2026): https://publications.kubeai.info/smb-ai-accelerator/2026-11/
+- Latest issue (December 2026): https://publications.kubeai.info/smb-ai-accelerator/2026-12/
+- Previous issue (November 2026): https://publications.kubeai.info/smb-ai-accelerator/2026-11/
 
 ## AI Business Advantage
 
 Strategic AI analysis for AI consultants and strategic advisors.
 
 - Overview: https://publications.kubeai.info/ai-business-advantage/
-- Latest issue (November 2026): https://publications.kubeai.info/ai-business-advantage/2026-11/
+- Latest issue (December 2026): https://publications.kubeai.info/ai-business-advantage/2026-12/
+- Previous issue (November 2026): https://publications.kubeai.info/ai-business-advantage/2026-11/
 
 ## From kubeAI
 

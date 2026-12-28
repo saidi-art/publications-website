@@ -116,3 +116,14 @@ The issue page then shows a "Watch the video edition" block above the first
 section, outside the numbered `#s` anchors. It is click-to-play: the page loads
 only the local poster (`assets/img/video/`), and YouTube's privacy-enhanced
 player (youtube-nocookie.com) loads when the reader presses play.
+
+#### December 2026 (staged, not live)
+
+`data/issues/*-2026-12.json` come from the 28 Dec drafts
+(`smb-ai-accelerator_2026-12_draft-2026-12-28.md`,
+`ai-business-advantage_2026-12_draft-2026-12-28_v2.md`), with the internal
+Editor's Notes and podcast master-list Appendix left out. Staged with
+`draft: true` (review note, noindex), `headline_confirmed: false` (home,
+landings and feeds show "December 2026" only), `pdf_published: false`
+(holding line) and `pub_date` 2027-01-05. Meta descriptions use each issue's
+Gist (`meta_from_gist`). Not merged to `main` until the publisher's go-live.

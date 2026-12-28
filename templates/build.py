@@ -222,9 +222,10 @@ def issue_url(iss): return f"/{iss['title']}/{iss['volume']}/"
 def issue_pdf(iss): return f"/{iss['title']}/{iss['volume']}/{iss['title']}-{iss['volume']}.pdf"
 def headline(iss): return f"{iss['headline_main']} {iss['headline_italic']}"
 def show_headline(iss):
-    """Headlines appear in pointers (home, landing, feeds, meta) only on the staging draft
-    or once the publisher has confirmed them. Placeholder issues keep their October behaviour."""
-    return iss.get("placeholder") or iss.get("draft") or iss.get("headline_confirmed")
+    """Headlines appear in pointers (home, landing, feeds, meta) only once the publisher has
+    confirmed them; until then the month alone is the fallback (December brief, 28 Dec 2026).
+    Placeholder issues keep their October behaviour."""
+    return iss.get("placeholder") or iss.get("headline_confirmed")
 def latest_line(iss):
     return f"{period_name(iss)} · {headline(iss)}" if show_headline(iss) else period_name(iss)
 def pub_date(iss): return iss.get("pub_date") or iss["report_date"]
@@ -403,6 +404,8 @@ def issue_page(iss):
     pdf = (f'<p><a class="cta" href="{issue_pdf(iss)}">{pdf_label(iss)}</a></p>'
            if iss.get("pdf_published") else
            '<p class="pending">The PDF edition lands here once the issue is approved.</p>')
+    if not iss.get("pdf_published") and not iss.get("placeholder"):
+        pdf = f'<p class="pending">The PDF edition arrives once the {datetime.strptime(iss["volume"], "%Y-%m").strftime("%B")} issue is approved.</p>'
     # Numbered anchors (#s1, #s2, ...) in page order, beside the slug ids, for the email's contents links.
     sections = "\n".join(
         (f'<span id="s{n}" class="num-anchor"></span>\n' if not iss.get("placeholder") else "") + render_section(s, iss)
@@ -444,7 +447,8 @@ def issue_page(iss):
   </div>
   <p class="video-note">{esc(v['title'])}. Playing loads the video from YouTube. <a href="{yt}">Watch on YouTube</a>{' &middot; <a href="' + v['playlist'] + '">' + esc(v.get('playlist_title', 'Playlist')) + '</a>' if v.get('playlist') else ''}</p>
 </section>"""
-    desc = (iss.get("meta_desc") if real and iss.get("meta_desc") and show_headline(iss) else t["meta_desc"])
+    # Issue-specific description: from the confirmed headline, or from the issue's Gist (meta_from_gist).
+    desc = (iss.get("meta_desc") if real and iss.get("meta_desc") and (show_headline(iss) or iss.get("meta_from_gist")) else t["meta_desc"])
     credits = (f"""
 <div class="container issue-credits">
   <div class="prose">
