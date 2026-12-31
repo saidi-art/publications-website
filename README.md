@@ -117,13 +117,12 @@ section, outside the numbered `#s` anchors. It is click-to-play: the page loads
 only the local poster (`assets/img/video/`), and YouTube's privacy-enhanced
 player (youtube-nocookie.com) loads when the reader presses play.
 
-#### December 2026 (staged, not live)
+#### December 2026 (signed off 31 Dec, staged, not live)
 
-`data/issues/*-2026-12.json` come from the 28 Dec drafts
-(`smb-ai-accelerator_2026-12_draft-2026-12-28.md`,
-`ai-business-advantage_2026-12_draft-2026-12-28_v2.md`), with the internal
-Editor's Notes and podcast master-list Appendix left out. Staged with
-`draft: true` (review note, noindex), `headline_confirmed: false` (home,
-landings and feeds show "December 2026" only), `pdf_published: false`
-(holding line) and `pub_date` 2027-01-05. Meta descriptions use each issue's
-Gist (`meta_from_gist`). Not merged to `main` until the publisher's go-live.
+`data/issues/*-2026-12.json` come from the signed-off FINAL Docs
+(`*_2026-12_FINAL-signed-2026-12-31`), checked against the approved PDFs; the
+internal 5 January note is left out. Leads confirmed (`headline_confirmed`),
+approved PDFs hosted next to the pages (`pdf_published`, `pdf_draft: false`),
+credit line "Publisher: kubeAI" (per-issue `credit`). Still `draft: true`
+(review note, noindex) until the go-live yes on Tue 5 Jan 2027: then set
+`draft` to false, rebuild and merge to `main`.

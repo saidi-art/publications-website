@@ -370,7 +370,7 @@ def landing(slug):
                f'<p class="pending">The PDF edition arrives once the {datetime.strptime(iss["volume"], "%Y-%m").strftime("%B")} issue is approved.</p>')
     archive = "\n".join(
         f'<li><a href="{issue_url(i)}">{esc(period_name(i))}</a>'
-        + (f' · <a href="{issue_pdf(i)}">PDF{" (review draft)" if i.get("draft") else ""}</a>' if i.get("pdf_published") else "") + "</li>"
+        + (f' · <a href="{issue_pdf(i)}">PDF{" (review draft)" if i.get("pdf_draft", i.get("draft")) else ""}</a>' if i.get("pdf_published") else "") + "</li>"
         for i in reversed(issues_for(slug)))
     body = f"""
 <h1>{esc(t['name'])}</h1>
@@ -394,7 +394,7 @@ def landing(slug):
     return chrome(body, body_class=t["theme"], title=f"{t['name']} · {BRAND}", desc=t["meta_desc"], canonical=f"{SITE}/{slug}/", campaign=camp)
 
 def pdf_label(iss):
-    return "Download the PDF edition (review draft)" if iss.get("draft") else "Download the PDF edition"
+    return "Download the PDF edition (review draft)" if iss.get("pdf_draft", iss.get("draft")) else "Download the PDF edition"
 
 def issue_page(iss):
     slug = iss["title"]; t = TITLES[slug]
@@ -453,7 +453,7 @@ def issue_page(iss):
 <div class="container issue-credits">
   <div class="prose">
     <p>{esc(DISCLOSURE)}</p>
-    <p>Credit: {esc(CREDIT)}. Corrections: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+    <p>{esc(iss.get("credit") or "Credit: " + CREDIT)}. Corrections: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
   </div>
 </div>""" if real else "")
     body = f"""
