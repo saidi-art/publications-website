@@ -117,12 +117,10 @@ section, outside the numbered `#s` anchors. It is click-to-play: the page loads
 only the local poster (`assets/img/video/`), and YouTube's privacy-enhanced
 player (youtube-nocookie.com) loads when the reader presses play.
 
-#### December 2026 (signed off 31 Dec, staged, not live)
+#### December 2026 (live)
 
 `data/issues/*-2026-12.json` come from the signed-off FINAL Docs
 (`*_2026-12_FINAL-signed-2026-12-31`), checked against the approved PDFs; the
 internal 5 January note is left out. Leads confirmed (`headline_confirmed`),
 approved PDFs hosted next to the pages (`pdf_published`, `pdf_draft: false`),
-credit line "Publisher: kubeAI" (per-issue `credit`). Still `draft: true`
-(review note, noindex) until the go-live yes on Tue 5 Jan 2027: then set
-`draft` to false, rebuild and merge to `main`.
+credit line "Publisher: kubeAI" (per-issue `credit`). Published on the publisher's go-live instruction (`draft: false`).
